@@ -237,7 +237,7 @@ def render(engine: Engine | None) -> None:
                     analysis_title=fft_title,
                     start_time_s=fft_state["start"],
                     end_time_s=fft_state["end"],
-                    settings=fft_state["settings"].__dict__,
+                    settings={**fft_state["settings"].__dict__, "variables": fft_state["vars"]},
                     summary={
                         "variables": fft_state["vars"],
                         "dominant_frequency_hz": primary_res.dominant_frequency,
@@ -257,7 +257,7 @@ def render(engine: Engine | None) -> None:
                     title=fft_title,
                     dataset_name=fft_state["dataset_name"],
                     range_text=f"{fft_state['start']:.3f}~{fft_state['end']:.3f} s",
-                    settings=fft_state["settings"].__dict__,
+                    settings={**fft_state["settings"].__dict__, "variables": fft_state["vars"]},
                     tables=extra_tables,
                     notes=fft_notes,
                 ),
@@ -338,6 +338,7 @@ def render(engine: Engine | None) -> None:
                     end_time_s=mov_state["end"],
                     settings={
                         **mov_state["settings"].__dict__,
+                        "variables": mov_state["vars"],
                         "window_length_sec": mov_state["window_sec"],
                         "step_sec": mov_state["step_sec"],
                     },

@@ -5,6 +5,10 @@
 
 `TK2_Analysis_v0_9_15` 데스크톱 프로그램의 검증된 수치 계산·신호 분석·열수력 물성치 변환 엔진을 유지하면서, **Streamlit + Plotly** 기반 웹 인터페이스와 **TiDB Cloud** 클라우드 관계형 데이터베이스를 결합한 연구용 플랫폼입니다.
 
+- **공개 웹사이트 URL**: https://thermaldataweb-xngbzpd24ursrkgwz5btuz.streamlit.app/
+- **GitHub 저장소 URL**: https://github.com/Yunbada/Thermal_Data_Web
+- **접속 QR코드**: [tk2_thermallab_qr.png](assets/tk2_thermallab_qr.png)
+
 ---
 
 ## 주요 기능

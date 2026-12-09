@@ -206,13 +206,12 @@ class ExperimentRepository:
             f"""
             SELECT
                 e.*,
-                COUNT(DISTINCT d.dataset_id) AS dataset_count,
-                COUNT(DISTINCT ar.result_id) AS analysis_count
+                (SELECT COUNT(*) FROM datasets d WHERE d.experiment_id = e.experiment_id) AS dataset_count,
+                (SELECT COUNT(*) FROM analysis_results ar
+                 JOIN datasets d2 ON d2.dataset_id = ar.dataset_id
+                 WHERE d2.experiment_id = e.experiment_id) AS analysis_count
             FROM experiments e
-            LEFT JOIN datasets d ON d.experiment_id = e.experiment_id
-            LEFT JOIN analysis_results ar ON ar.dataset_id = d.dataset_id
             {where_sql}
-            GROUP BY e.experiment_id
             ORDER BY e.experiment_date DESC, e.experiment_id DESC
             """
         )
@@ -323,14 +322,11 @@ class DatasetRepository:
                 d.*,
                 e.experiment_name,
                 e.experiment_date,
-                COUNT(DISTINCT c.channel_id) AS channel_count,
-                COUNT(DISTINCT ar.result_id) AS analysis_count
+                (SELECT COUNT(*) FROM channels c WHERE c.dataset_id = d.dataset_id) AS channel_count,
+                (SELECT COUNT(*) FROM analysis_results ar WHERE ar.dataset_id = d.dataset_id) AS analysis_count
             FROM datasets d
             JOIN experiments e ON e.experiment_id = d.experiment_id
-            LEFT JOIN channels c ON c.dataset_id = d.dataset_id
-            LEFT JOIN analysis_results ar ON ar.dataset_id = d.dataset_id
             {where_sql}
-            GROUP BY d.dataset_id
             ORDER BY d.uploaded_at DESC, d.dataset_id DESC
             """
         )
@@ -598,7 +594,10 @@ class DatasetRepository:
             units = {c["channel_name"]: c["unit"] for c in selected_channels}
             return pd.DataFrame(columns=empty_cols), units, selected_channels
 
-        long_df = pd.DataFrame(rows, columns=["channel_name", "sample_index", "time_s", "measured_value"])
+        long_df = pd.DataFrame(
+            [tuple(r) for r in rows],
+            columns=["channel_name", "sample_index", "time_s", "measured_value"],
+        )
         wide = long_df.pivot(index="sample_index", columns="channel_name", values="measured_value")
         ordered_cols = [c["channel_name"] for c in selected_channels if c["channel_name"] in wide.columns]
         wide = wide.reindex(columns=ordered_cols).sort_index().reset_index(drop=True)
@@ -803,10 +802,8 @@ class DashboardRepository:
             SELECT
                 e.experiment_id, e.experiment_name, e.experiment_date,
                 e.heating_power_kw, e.system_pressure_kpa_abs, e.mass_flux, e.inlet_subcooling_c,
-                COUNT(DISTINCT d.dataset_id) AS dataset_count
+                (SELECT COUNT(*) FROM datasets d WHERE d.experiment_id = e.experiment_id) AS dataset_count
             FROM experiments e
-            LEFT JOIN datasets d ON d.experiment_id = e.experiment_id
-            GROUP BY e.experiment_id
             ORDER BY e.created_at DESC, e.experiment_id DESC
             LIMIT :limit
             """
@@ -844,12 +841,11 @@ class DashboardRepository:
                 e.mass_flux,
                 e.inlet_subcooling_c,
                 e.preheater_status,
-                COUNT(DISTINCT d.dataset_id) AS dataset_count,
-                COUNT(DISTINCT ar.result_id) AS analysis_count
+                (SELECT COUNT(*) FROM datasets d WHERE d.experiment_id = e.experiment_id) AS dataset_count,
+                (SELECT COUNT(*) FROM analysis_results ar
+                 JOIN datasets d2 ON d2.dataset_id = ar.dataset_id
+                 WHERE d2.experiment_id = e.experiment_id) AS analysis_count
             FROM experiments e
-            LEFT JOIN datasets d ON d.experiment_id = e.experiment_id
-            LEFT JOIN analysis_results ar ON ar.dataset_id = d.dataset_id
-            GROUP BY e.experiment_id
             ORDER BY e.experiment_date ASC, e.experiment_id ASC
             """
         )

@@ -27,10 +27,18 @@
 - **조치**: 원본 `TK2_Analysis_v0_9_15`는 보존하고, 웹 프로젝트 사본인 `TK2_ThermalLab_Web/legacy/excel_converter.py`의 해당 3개 클래스에서 빈 문자열 초기화 시 `pd.Series("", index=result.index, dtype="object")`를 명시하도록 수정.
 - **재검증**: `Synthetic_Demo_LabVIEW_Raw.xls` 파싱 재실행 결과 `raw_xls 401 rows x 35 cols`로 IAPWS97 열수력 계산까지 정상 완료됨을 확인.
 
+### 3.2 TiDB Cloud `ONLY_FULL_GROUP_BY` 오류 (Error 1055)
+- **증상**: `Experiment Manager` ~ `Result Manager` 진입 시 `DatasetRepository.list_datasets()`에서 `(1055, "Expression #12 of SELECT list is not in GROUP BY clause ... sql_mode=only_full_group_by")` 발생.
+- **원인**: TiDB는 MySQL 8.0과 달리 조인된 테이블의 PK 기준 `GROUP BY d.dataset_id`에서 비집계 컬럼(`e.experiment_name`, `e.experiment_date`)의 함수적 종속성을 허용하지 않음.
+- **조치**: [repositories.py](file:///c:/Users/dbseh/OneDrive/Desktop/학교/데이터베이스/SQL_JNU/과제2/TK2_ThermalLab_Web/database/repositories.py) 내 `list_datasets()`, `ExperimentRepository.search()`, `DashboardRepository` 집계 쿼리를 `GROUP BY` 대신 스칼라 서브쿼리로 재작성하고, `fft_analysis.py` 저장 시 `variables` 키 누락도 함께 보완함.
+- **재검증**: 실 TiDB Cloud 연결 상태에서 `AppTest`로 9개 전체 페이지 진입 및 주요 분석 버튼 실행이 오류 없이 통과함을 확인.
+
 ---
 
-## 4. 미실행 항목 (외부 계정·인증 필요)
-아래 항목은 사용자의 실제 TiDB Cloud 접속 정보, GitHub 저장소 및 Streamlit Community Cloud 계정이 필요하므로 로컬 자동 검증 범위에서 제외되었습니다.
+## 4. 클라우드 배포 및 남은 확인 항목
+1. **TiDB Cloud 원격 서버 연결 및 초기화**: 사용자 TiDB Cloud 클러스터에 스키마(`5 Tables`) 및 `Synthetic Demo` 데이터 적재 완료.
+2. **GitHub 업로드 및 Streamlit Community Cloud 공개 배포**:
+   - GitHub 저장소: `https://github.com/Yunbada/Thermal_Data_Web`
+   - 공개 웹사이트 URL: `https://thermaldataweb-xngbzpd24ursrkgwz5btuz.streamlit.app/` (접속 동작 확인 완료)
+   - 접속 QR코드 생성: `assets/tk2_thermallab_qr.png`
 
-1. **실제 TiDB Cloud 원격 서버 연결 테스트**: `.streamlit/secrets.toml`에 `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` 입력 후 사이드바의 **DB 연결 테스트 → 테이블 스키마 생성 → Synthetic Demo 데이터 적재** 실행 필요.
-2. **GitHub 업로드 및 Streamlit Community Cloud 공개 배포 확인**: 사용자 확인 후 저장소 푸시 및 클라우드 공개 URL 접속·QR코드 생성 확인 필요.
