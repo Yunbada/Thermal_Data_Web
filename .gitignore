@@ -1,0 +1,25 @@
+# Python / Virtualenv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Secrets & Credentials
+.streamlit/secrets.toml
+.env
+*.pem
+*.crt
+*.key
+
+# Local OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary / Large local raw data
+*.tk2proj
+_tmp/
+exports/
